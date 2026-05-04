@@ -1,0 +1,76 @@
+---
+title: 'Troubleshoot common AVASAM Downloader workflow issues'
+description: 'Diagnose and fix the most common problems with downloads, GitHub Actions workflow failures, split archives, and file access in AVASAM Downloader.'
+---
+
+This guide covers the most common issues users encounter with AVASAM Downloader and provides concrete steps to resolve each one. If your problem is not listed here, you can open an issue on the project repository.
+
+<AccordionGroup>
+  <Accordion title="The workflow fails with 'Permission denied' or a push error">
+    GitHub Actions requires write access to the repository in order to commit and push downloaded files. By default, some repositories have this set to read-only.
+
+    To fix it:
+
+    1. Open your forked repository on GitHub.
+    2. Go to **Settings → Actions → General**.
+    3. Scroll to **Workflow permissions**.
+    4. Select **Read and write permissions**.
+    5. Click **Save**.
+
+    Re-run the failed workflow. The push step should succeed.
+  </Accordion>
+  <Accordion title="My download URL returns an error but the file exists">
+    Some hosting servers — particularly Iranian file hosts such as Soft98 — block requests that originate from foreign or cloud IP addresses. GitHub Actions runs on GitHub's server infrastructure, which these hosts identify as foreign and reject.
+
+    There is no workaround for servers that actively block GitHub's IP ranges. Try the following alternatives:
+
+    - Look for a mirror or CDN link for the same file.
+    - Use a direct link from a host that does not geo-block cloud IPs.
+
+    This limitation is documented in the README: servers that block foreign IPs cannot be downloaded using this tool.
+  </Accordion>
+  <Accordion title="The file downloaded but I can't find it">
+    All files are committed to the `downloads/` folder of **your forked repository**, not to your local machine. After the workflow completes, go to your fork on GitHub and open the `downloads/` folder.
+
+    If the original file was larger than 90 MB, AVASAM split it into parts. You will see a `.zip` file and one or more numbered parts (`.z01`, `.z02`, etc.) rather than the original filename. Run the Sort Files workflow (`2-Sort files`) to group all parts into a named subfolder, then download the entire subfolder to your computer. See [Extract and reassemble split ZIP files](/guides/extracting-files) for extraction instructions.
+  </Accordion>
+  <Accordion title="Extraction fails — archive is corrupt or volumes are missing">
+    This almost always means that not all split parts were downloaded to the same folder before extraction was attempted.
+
+    To resolve it:
+
+    1. Go to your repository's `downloads/` folder (or the subfolder created by Sort Files).
+    2. Count the files for your archive: there should be one `.zip` and as many numbered parts (`.z01`, `.z02`, …) as the workflow log reported.
+    3. Download every part to the same local directory.
+    4. Run `7z x filename.zip` from that directory.
+
+    All parts — `.zip` plus every `.z0x` file — must be present before extraction will succeed.
+  </Accordion>
+  <Accordion title="The Browse Web workflow fails to take a screenshot">
+    The Browse Web workflow uses Puppeteer to run headless Chromium. Some websites detect and block headless browser requests, which causes the screenshot step to fail.
+
+    The screenshot failure does not affect the rest of the workflow. The HTML content and all links found on the page are still captured and committed to the repository even when the screenshot step errors out.
+
+    Check the workflow run log in **Actions** for the specific Puppeteer error message to understand why the screenshot was blocked.
+  </Accordion>
+  <Accordion title="The workflow runs but nothing is committed">
+    If aria2 fails to download the file, or downloads a 0-byte file, the workflow has nothing to commit and exits cleanly without creating a commit. This can happen because:
+
+    - The URL is incorrect or the file no longer exists at that address.
+    - The server rejected the request (see the IP-blocking issue above).
+    - A network timeout occurred during download.
+
+    Open the failed workflow run in **Actions**, expand the **Download files** step, and read the aria2 output. The error message will indicate the specific cause.
+  </Accordion>
+  <Accordion title="I accidentally cleaned the downloads folder">
+    The Clean Downloads workflow permanently deletes all files in `downloads/` by running `rm -rf downloads` and pushing an empty folder. Files deleted this way cannot be recovered through the GitHub web interface.
+
+    If those files were committed to the repository before being deleted, they may still exist in the repository's git history. You can browse past commits in the repository's commit log to find a point before the clean was run. From there you can restore individual files using `git checkout <commit-hash> -- downloads/filename`.
+
+    Going forward, always confirm that you have downloaded every file to your local machine before running the Clean Downloads workflow.
+  </Accordion>
+</AccordionGroup>
+
+<Tip>
+  If none of the solutions above resolve your problem, open an issue at [https://github.com/nikzad-avasam/downloader](https://github.com/nikzad-avasam/downloader) and include the workflow run URL along with the full error output from the failed step.
+</Tip>

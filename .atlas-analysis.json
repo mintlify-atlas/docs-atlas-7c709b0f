@@ -1,0 +1,58 @@
+{
+  "projectType": "infrastructure",
+  "projectName": "AVASAM Downloader",
+  "projectDescription": "A GitHub Actions-based tool that lets you download any file from the web and browse websites directly into your GitHub repository, with automatic compression, splitting, and organization.",
+  "theme": "aspen",
+  "primaryColor": "#242b2c",
+  "lightColor": "#6a6a6d",
+  "darkColor": "#ebeaea",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Workflows",
+            "pages": [
+              "workflows/download-files",
+              "workflows/sort-files",
+              "workflows/browse-web",
+              "workflows/clean-downloads"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/extracting-files",
+              "guides/managing-storage",
+              "guides/troubleshooting"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Download any file from any URL directly into your GitHub repository",
+    "Support for large multi-gigabyte files via aria2 download accelerator",
+    "Automatic compression and splitting of large files into 90MB ZIP parts",
+    "Simultaneous download of multiple URLs in a single workflow run",
+    "Web browser mode: screenshot, HTML capture, and media download from any webpage",
+    "Automatic file organization: sort split ZIP parts into named subdirectories",
+    "One-click cleanup of the entire downloads folder",
+    "Permanent cloud storage of files via GitHub repository"
+  ],
+  "publicApiSurface": [
+    "Workflow: Download from URLs (01-downloader.yaml) — inputs: urls, mode (normal|zip), split_threshold_mb",
+    "Workflow: Sort Files (02-sort_files.yml) — organizes split ZIP/deb/part files into subfolders",
+    "Workflow: Clean Downloads Folder (03-cleaner.yml) — deletes all files in downloads/",
+    "Workflow: Browse the Web (04-browser.yml) — input: url; captures screenshot, HTML, and media"
+  ]
+}

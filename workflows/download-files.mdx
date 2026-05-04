@@ -1,0 +1,78 @@
+---
+title: "Download files from any URL with AVASAM"
+description: "Use the Download workflow to fetch any direct-link file into your repository using aria2, with automatic splitting and zip bundling."
+---
+
+The Download workflow uses [aria2](https://aria2.github.io/) to fetch one or more files from direct download URLs and save them to the `downloads/` folder in your repository. Files larger than a configurable threshold are automatically split into multi-part ZIP archives so they stay within GitHub's per-file size limits. All downloaded files are committed to the repository in batches of five to avoid push failures.
+
+## How to run
+
+<Steps>
+  <Step title="Go to the Actions tab">
+    Open your forked repository on GitHub and click the **Actions** tab in the top navigation.
+  </Step>
+  <Step title="Select the workflow">
+    In the left sidebar, click **⬇️ 1-Download from url**.
+  </Step>
+  <Step title="Open the run dialog">
+    Click the **Run workflow** button on the right side of the page.
+  </Step>
+  <Step title="Fill in the inputs">
+    Enter the required URL(s) and adjust the optional mode and split threshold fields as needed.
+  </Step>
+  <Step title="Start the download">
+    Click the green **Run workflow** button to confirm and start the job.
+  </Step>
+</Steps>
+
+## Input parameters
+
+<ParamField path="urls" type="string" required>
+  One or more direct download URLs separated by spaces. Each URL must resolve directly to a file — redirect chains are followed automatically by aria2.
+
+  Example: `https://example.com/file.zip https://example.com/dataset.tar.gz`
+</ParamField>
+
+<ParamField path="mode" type="string" default="normal">
+  Controls how downloaded files are stored after the download completes.
+
+  - `normal` — each file is saved as-is into `downloads/`. Files larger than `split_threshold_mb` are split into multi-part ZIP archives.
+  - `zip` — all downloaded files are bundled together into a single timestamped archive named `archive_YYYYMMDD_HHMMSS.zip` inside `downloads/`. Splitting is not applied in this mode.
+</ParamField>
+
+<ParamField path="split_threshold_mb" type="number" default="90">
+  Files larger than this value (in megabytes) are split into ZIP parts using zip-split. Set to `0` to disable splitting entirely and keep all files whole regardless of size.
+</ParamField>
+
+## What happens after download
+
+Once aria2 finishes fetching all URLs, the workflow processes the files before committing them:
+
+- **Files placed in `downloads/`** — all output lands in the `downloads/` directory at the root of your repository.
+- **Large files are split** — in `normal` mode, any file that exceeds `split_threshold_mb` is converted into a multi-part ZIP: a primary `.zip` file and sequentially numbered extension parts (`.z01`, `.z02`, and so on). This format is compatible with 7-Zip and similar tools.
+- **Batched commits** — new and modified files under `downloads/` are committed in batches of five. Each batch is pushed separately with a rebase pull to prevent conflicts when multiple workflow runs happen close together.
+- **Zip mode bundling** — when `mode` is set to `zip`, all files downloaded in that run are packaged into one archive (`archive_YYYYMMDD_HHMMSS.zip`) before committing. This is useful when you want a single download from your repository.
+
+## Examples
+
+Download a single file with default settings:
+
+```text
+https://example.com/software-v2.0.tar.gz
+```
+
+Download multiple files at once:
+
+```text
+https://example.com/part1.bin https://example.com/part2.bin https://example.com/readme.pdf
+```
+
+Download and bundle everything into one archive by setting **mode** to `zip`:
+
+```text
+https://example.com/asset-a.psd https://example.com/asset-b.psd https://example.com/asset-c.psd
+```
+
+<Note>
+  If a downloaded file was split into multiple parts, you need to download all parts (`.zip`, `.z01`, `.z02`, …) before you can extract the original file. See [Extracting split files](/guides/extracting-files) for step-by-step instructions.
+</Note>

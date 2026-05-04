@@ -1,0 +1,72 @@
+---
+title: "Browse websites and capture pages with AVASAM"
+description: "Capture a full-page screenshot, raw HTML, extracted links, and all media files from any website using a Puppeteer-based GitHub Actions workflow."
+---
+
+The Browse Web workflow visits a URL using [Puppeteer](https://pptr.dev/) running inside a GitHub Actions runner, then saves a full record of that page into your repository. For each visit it captures a full-page screenshot, the raw HTML, all links found on the page, downloaded media files, and a Markdown summary — all stored under a structured `pages/` directory and zipped for convenient download. A running history of every visited page is also maintained in `browse.md` at the root of the repository.
+
+## How to run
+
+<Steps>
+  <Step title="Go to the Actions tab">
+    Open your forked repository on GitHub and click the **Actions** tab in the top navigation.
+  </Step>
+  <Step title="Select the workflow">
+    In the left sidebar, click **🌐 4-Browse the Web**.
+  </Step>
+  <Step title="Open the run dialog">
+    Click the **Run workflow** button on the right side of the page.
+  </Step>
+  <Step title="Enter the URL">
+    Type the address you want to visit in the `url` field. You can include or omit the protocol prefix — the workflow handles it automatically.
+  </Step>
+  <Step title="Start the session">
+    Click the green **Run workflow** button to begin.
+  </Step>
+</Steps>
+
+## Input parameter
+
+<ParamField path="url" type="string" required>
+  The URL of the page to visit. The protocol prefix (`https://`) is optional.
+
+  If no protocol is provided, the workflow tries HTTPS first. If the HTTPS request returns a non-success status code, it falls back to HTTP automatically.
+
+  Examples: `example.com`, `https://example.com/page`, `http://internal.example.com`
+</ParamField>
+
+## What gets captured
+
+All output is stored under `pages/<domain>/<slug>/<timestamp>/`, where `<domain>` is the hostname with `www.` stripped, `<slug>` is a sanitized form of the full URL (truncated to 100 characters), and `<timestamp>` is the run time in `YYYYMMDD_HHMMSS` format.
+
+| File | Description |
+|------|-------------|
+| `page.html` | Raw HTML source of the page as fetched by curl. |
+| `screenshot.png` | Full-page screenshot taken with a 1280×720 viewport. The screenshot captures the full scrollable height of the page. |
+| `all_links.txt` | Deduplicated list of every `href` and `src` attribute found in the HTML. |
+| `media_links.txt` | Subset of links pointing to recognized media file types. |
+| `other_links.txt` | All non-media links extracted from the page. |
+| `index.md` | Markdown summary containing the screenshot, a list of downloaded media, and up to 50 non-media links. |
+| `<timestamp>.zip` | ZIP archive of everything in the session folder, placed one level up at `pages/<domain>/<slug>/`. |
+
+In addition, `browse.md` at the repository root is updated with a new entry linking to the session's `index.md`.
+
+## Supported media types
+
+The workflow downloads any linked file whose extension matches one of the following types:
+
+| Category | Extensions |
+|----------|-----------|
+| Images | `png`, `jpg`, `jpeg`, `gif`, `svg`, `webp`, `bmp`, `ico` |
+| Audio | `mp3`, `wav`, `ogg`, `flac`, `aac` |
+| Video | `mp4`, `webm`, `avi`, `mov`, `mkv` |
+| Documents | `pdf`, `doc`, `docx`, `xls`, `xlsx`, `ppt`, `pptx` |
+| Archives | `zip`, `rar`, `tar`, `gz`, `7z` |
+
+<Note>
+  The `index.md` summary includes up to 50 non-media links. All links are still recorded in full in `other_links.txt` regardless of count.
+</Note>
+
+<Tip>
+  After the workflow completes, download the `<timestamp>.zip` file from the `pages/` directory in your repository to get all captured content in a single archive.
+</Tip>

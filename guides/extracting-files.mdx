@@ -1,0 +1,92 @@
+---
+title: 'How to extract and reassemble split ZIP archive files'
+description: 'When AVASAM splits a large download into multi-part ZIP archives, use this guide to reassemble all parts into the original file on any OS.'
+---
+
+When a downloaded file exceeds the split threshold (90 MB by default), AVASAM automatically splits it into a set of archive parts and commits them all to your repository's `downloads/` folder. To recover the original file, you must download every part and extract them together as a set.
+
+## Understanding the split format
+
+AVASAM uses ZIP split archives. The naming convention is:
+
+- `filename.zip` — the primary archive file that drives extraction
+- `filename.z01`, `filename.z02`, … — the remaining sequential parts
+
+All parts together form a single logical archive. **You must have every part in the same folder before you can extract.** If even one part is missing, extraction will fail with a "missing volume" error.
+
+<Note>
+  The number of parts depends on the original file size divided by the split threshold. A 300 MB file split at 90 MB produces four parts: `.zip`, `.z01`, `.z02`, and `.z03`.
+</Note>
+
+## Extract the archive
+
+<Tabs>
+  <Tab title="Linux">
+    Install 7-Zip if you don't already have it, then run a single command from the folder containing all parts.
+
+    <Steps>
+      <Step title="Download all parts to one folder">
+        From your forked repository's `downloads/` folder (or the subfolder created by Sort Files), download `filename.zip`, `filename.z01`, `filename.z02`, and any remaining parts. Save them all to the same local directory.
+      </Step>
+      <Step title="Open a terminal in that folder">
+        Right-click inside the folder and open a terminal, or navigate with `cd`:
+
+        ```bash
+        cd ~/Downloads/filename
+        ```
+      </Step>
+      <Step title="Run the extraction command">
+        Pass only the `.zip` file — 7-Zip automatically locates the numbered parts:
+
+        ```bash
+        7z x filename.zip
+        ```
+      </Step>
+      <Step title="Verify the result">
+        7-Zip prints each extracted entry. When it finishes, the original file is restored in the current directory.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Windows">
+    Install [7-Zip](https://www.7-zip.org/) or WinRAR. Both tools detect split archives automatically.
+
+    1. Download all parts (`filename.zip`, `filename.z01`, `filename.z02`, …) into the same folder.
+    2. Right-click `filename.zip`.
+    3. Choose **7-Zip → Extract here** (or **WinRAR → Extract here**).
+
+    The tool discovers all numbered parts in the same folder and reassembles the original file without any additional configuration.
+  </Tab>
+  <Tab title="macOS">
+    macOS does not include a split-ZIP tool by default. Install p7zip via Homebrew:
+
+    ```bash
+    brew install p7zip
+    ```
+
+    Then extract the same way as Linux:
+
+    ```bash
+    7z x filename.zip
+    ```
+
+    Run this command from the directory that contains all parts.
+  </Tab>
+</Tabs>
+
+## Command reference
+
+```bash
+# Extract a split archive — detects all parts automatically
+7z x filename.zip
+
+# List contents of a split archive without extracting
+7z l filename.zip
+```
+
+<Tip>
+  Run the Sort Files workflow before downloading. It groups every split part for a given file into its own subfolder (e.g., `downloads/filename/`), so you can download the entire subfolder in one step rather than hunting for individual parts. See [Sort Files](/workflows/sort-files) for details.
+</Tip>
+
+<Note>
+  If any part is missing, 7-Zip will stop and report an error such as `ERROR: No more volumes`. Return to your repository's `downloads/` folder, count the `.zip` and `.z0x` files, and download any that are missing before retrying.
+</Note>

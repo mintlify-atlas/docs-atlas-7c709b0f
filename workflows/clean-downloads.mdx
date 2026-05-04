@@ -1,0 +1,43 @@
+---
+title: "Clean and reset your downloads folder"
+description: "Permanently delete all files inside the downloads/ folder and reset it to an empty state with a single GitHub Actions workflow run."
+---
+
+The Clean Downloads workflow removes every file inside the `downloads/` directory and replaces it with an empty folder, then commits that change to the repository. This is useful when you want to reclaim the storage space used by previously downloaded files or start fresh before a new batch of downloads. The deletion is performed directly on the runner, so there is no way to recover files once the workflow completes and the commit is pushed.
+
+<Warning>
+  This action is permanent and cannot be undone. All files currently in `downloads/` will be deleted. There is no confirmation step beyond clicking **Run workflow**. If you still need any of those files, download them from the repository to your local machine before proceeding.
+</Warning>
+
+## How to run
+
+<Steps>
+  <Step title="Go to the Actions tab">
+    Open your forked repository on GitHub and click the **Actions** tab in the top navigation.
+  </Step>
+  <Step title="Select the workflow">
+    In the left sidebar, click **🗑 3-Clean downloads folder**.
+  </Step>
+  <Step title="Open the run dialog">
+    Click the **Run workflow** button on the right side of the page.
+  </Step>
+  <Step title="Read the warning">
+    The inputs section displays a warning: *"This will DELETE ALL files inside downloads/ folder."* Read it carefully before proceeding.
+  </Step>
+  <Step title="Confirm and run">
+    Click the green **Run workflow** button to execute the cleanup. The workflow will start immediately.
+  </Step>
+</Steps>
+
+## What happens
+
+1. The entire `downloads/` directory is removed with `rm -rf`.
+2. An empty `downloads/` directory is recreated.
+3. The empty directory is staged and committed with the message `[AVASAM] Empty downloads folder [skip ci]`.
+4. The commit is pushed to the current branch.
+
+If `downloads/` is already empty, the workflow detects no staged changes and exits without creating a commit.
+
+<Note>
+  This workflow only affects the `downloads/` directory. Files saved by the Browse Web workflow under `pages/` and the `browse.md` history file are not touched.
+</Note>

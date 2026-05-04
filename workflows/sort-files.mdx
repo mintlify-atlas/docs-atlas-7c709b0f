@@ -1,0 +1,57 @@
+---
+title: "Sort downloaded files into named folders"
+description: "Automatically group split ZIP parts, .deb packages, and .part files into named subdirectories inside your downloads folder after a batch download."
+---
+
+The Sort Files workflow reorganizes the contents of the `downloads/` folder by grouping related split-archive files into named subdirectories. When the Download workflow splits a large file, it produces a primary `.zip` alongside numbered extension parts (`.z01`, `.z02`, etc.). Without sorting, all these parts sit flat in `downloads/`, making it hard to distinguish which parts belong together. Running this workflow moves each group into its own subdirectory named after the base filename.
+
+## How to run
+
+<Steps>
+  <Step title="Go to the Actions tab">
+    Open your forked repository on GitHub and click the **Actions** tab in the top navigation.
+  </Step>
+  <Step title="Select the workflow">
+    In the left sidebar, click **📝 2-Sort files**.
+  </Step>
+  <Step title="Run the workflow">
+    Click **Run workflow**. No inputs are required — the workflow detects and sorts all qualifying files automatically.
+  </Step>
+</Steps>
+
+## What gets sorted
+
+The workflow scans every file directly inside `downloads/` and strips recognized extensions to derive a base name. Files with any of the following extensions are eligible for sorting:
+
+- `.zip` — primary ZIP archive
+- `.z01` through `.z99` — numbered split parts
+- `.deb` — Debian package files
+- `.part` — partial download files
+
+If the stripped base name differs from the original filename, the file belongs to a group. All files sharing the same base name are moved into a subdirectory named after that base.
+
+### Example
+
+```text
+# Before sort
+downloads/
+  bigfile.zip
+  bigfile.z01
+  bigfile.z02
+  another.deb
+
+# After sort
+downloads/
+  bigfile/
+    bigfile.zip
+    bigfile.z01
+    bigfile.z02
+  another/
+    another.deb
+```
+
+Files that do not carry a recognized extension (for example, plain `.mp4` or `.pdf` files saved without splitting) are left in place and are not moved.
+
+<Note>
+  This workflow is idempotent. Running it multiple times on the same `downloads/` folder produces the same result — files already inside a correctly named subdirectory are unaffected. It is safe to run after every download session without checking the current state first.
+</Note>

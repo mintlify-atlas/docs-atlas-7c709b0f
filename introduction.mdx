@@ -1,0 +1,54 @@
+---
+title: "What is AVASAM Downloader? File downloader for GitHub"
+description: "AVASAM Downloader is a GitHub Actions toolkit for downloading files and archiving websites — no server, no setup beyond forking the repository."
+---
+
+AVASAM Downloader is a GitHub Actions-based file downloader and web archiver that lives entirely inside a GitHub repository. Fork it once, and your repo becomes a permanent download manager: trigger a workflow, enter a URL, and the file is saved directly to your repository where you can download it to any device at any time — no server, no cloud account, and no local software required beyond a GitHub account.
+
+## How it works
+
+The project is a collection of GitHub Actions workflows. When you trigger a workflow, GitHub's infrastructure does the downloading on your behalf and commits the result to your fork of the repository.
+
+1. **Fork** the repository at [github.com/nikzad-avasam/downloader](https://github.com/nikzad-avasam/downloader).
+2. **Trigger a workflow** from the **Actions** tab — enter one or more URLs and click **Run workflow**.
+3. **Files are saved** to the `downloads/` folder in your repository by the Actions runner.
+4. **Download to your machine** directly from the GitHub repository interface.
+
+Because files are stored as Git commits, they are permanent and accessible from any browser.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Download any file" icon="arrow-down-to-bracket" href="/workflows/download-files">
+    Download any direct-link URL into your GitHub repository — no size limit imposed by the tool.
+  </Card>
+  <Card title="Large file support" icon="database" href="/workflows/download-files">
+    Uses aria2 for fast, reliable multi-connection downloads, including multi-gigabyte files.
+  </Card>
+  <Card title="Auto-compression and splitting" icon="scissors" href="/workflows/download-files">
+    Files larger than the split threshold are automatically compressed and split into 90 MB ZIP parts ready to reassemble.
+  </Card>
+  <Card title="Simultaneous downloads" icon="layer-group" href="/workflows/download-files">
+    Pass multiple URLs in a single workflow run. All are downloaded and committed in the same job.
+  </Card>
+  <Card title="Web browser mode" icon="camera" href="/workflows/browse-web">
+    Capture a full-page screenshot, raw HTML, extracted links, and media files from any website.
+  </Card>
+  <Card title="Auto file organization" icon="folder-tree" href="/workflows/sort-files">
+    The Sort workflow groups split ZIP parts and related files into named subfolders automatically.
+  </Card>
+  <Card title="One-click cleanup" icon="trash" href="/workflows/clean-downloads">
+    Delete all files in the downloads folder with a single workflow run.
+  </Card>
+  <Card title="Permanent storage" icon="hard-drive" href="/quickstart">
+    Files are committed to your GitHub repository, so they persist as long as the repository exists.
+  </Card>
+</CardGroup>
+
+## Requirements
+
+The only thing you need is a **GitHub account**. There is no server to configure, no software to install, and no credentials to manage. GitHub provides the compute, storage, and interface.
+
+<Note>
+  Some servers block requests from non-Iranian IP addresses — for example, Soft98. Because GitHub Actions runners use international IP addresses, files hosted on those servers cannot be downloaded with this tool.
+</Note>

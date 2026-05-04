@@ -1,133 +1,61 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "AVASAM Downloader: Download files & browse the web"
+description: "AVASAM Downloader is a GitHub Actions toolkit for downloading files and archiving websites into your GitHub repository — no server or local software required."
 ---
 
-## Setting up
+AVASAM Downloader turns your GitHub repository into a powerful download manager and web archiver. Fork the repository once, then use GitHub Actions workflows to download files of any size, capture web pages with screenshots, and store everything permanently in your repo — all without running any infrastructure.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Fork the repo and run your first download in under 5 minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Download Files" icon="download" href="/workflows/download-files">
+    Download any URL with aria2, auto-split large files into 90MB parts.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Browse the Web" icon="globe" href="/workflows/browse-web">
+    Capture screenshots, HTML, and media from any website.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Manage Storage" icon="folder-open" href="/guides/managing-storage">
+    Sort, organize, and clean your downloads folder.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What you can do
 
-Everything you need to create world-class documentation.
+AVASAM Downloader provides four GitHub Actions workflows that cover the complete file management lifecycle:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="Download from URLs" icon="arrow-down-to-bracket" href="/workflows/download-files">
+    Provide one or more direct URLs. Files are downloaded with aria2 for speed and reliability, then automatically compressed and split into 90MB ZIP parts if needed.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Sort Files" icon="arrows-sort" href="/workflows/sort-files">
+    Group split ZIP, `.deb`, and `.part` files into named subdirectories automatically, keeping your downloads folder organized.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Browse the Web" icon="camera" href="/workflows/browse-web">
+    Visit any URL to capture a full-page screenshot, download the raw HTML, extract all links, and save media files — archived in your repo.
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Clean Downloads" icon="trash" href="/workflows/clean-downloads">
+    Remove all files from the downloads folder with a single workflow run, freeing up repository space.
   </Card>
-</Columns>
+</CardGroup>
 
-## Make your content agent ready
+## Get started in minutes
 
-Make your docs work for humans and AI agents alike.
+<Steps>
+  <Step title="Fork the repository">
+    Go to [github.com/nikzad-avasam/downloader](https://github.com/nikzad-avasam/downloader) and click **Fork**. You can rename it to anything you like, then click **Create Fork**.
+  </Step>
+  <Step title="Navigate to Actions">
+    In your forked repository, click the **Actions** tab. You will see all four AVASAM workflows listed and ready to run.
+  </Step>
+  <Step title="Run your first download">
+    In the left sidebar, click **⬇️ 1-Download from url**, then click **Run workflow**. Enter one or more direct download URLs (space-separated) and click **Run workflow** again.
+  </Step>
+  <Step title="Retrieve your files">
+    Once the workflow finishes, find your files in the `downloads/` folder of your repository. Download them to your computer from there.
+  </Step>
+</Steps>
 
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+  Some servers block non-Iranian IP addresses (for example, Soft98). Files hosted on those servers cannot be downloaded using this tool, as GitHub Actions runners use international IP addresses.
+</Note>

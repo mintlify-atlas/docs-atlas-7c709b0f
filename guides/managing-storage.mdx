@@ -1,0 +1,81 @@
+---
+title: 'Manage and organize your GitHub downloads storage folder'
+description: 'Keep your forked repository tidy by using the Sort Files and Clean Downloads workflows to organize split parts and reclaim GitHub storage space.'
+---
+
+As you download more files, your repository's `downloads/` folder grows. Each split part is committed as an individual file, so a handful of large downloads can quickly push your repository toward GitHub's storage limits. This guide covers how to stay organized and keep your repository size under control.
+
+## GitHub storage limits
+
+GitHub enforces the following size constraints on repositories:
+
+| Threshold | Behavior |
+|-----------|----------|
+| 50 MB per file | GitHub displays a warning |
+| 100 MB per file | Push is blocked entirely |
+| 1 GB repository (soft limit) | GitHub may contact you to reduce size |
+
+AVASAM sets the default `split_threshold_mb` to **90 MB** to stay safely under the 100 MB per-file hard limit. If you lower the threshold you get more parts; if you raise it above 100 MB, GitHub will reject the push.
+
+<Warning>
+  Do not set `split_threshold_mb` above 100. GitHub will block any file over 100 MB from being pushed, and the workflow will fail at the commit step.
+</Warning>
+
+## Organize files with Sort Files
+
+After downloading several files that each produce multiple split parts, your `downloads/` folder can become a flat list that is hard to navigate. The Sort Files workflow (`2-Sort files`) reorganizes that flat list into named subfolders.
+
+**Before Sort Files:**
+```
+downloads/
+  movie.mp4.zip
+  movie.mp4.z01
+  movie.mp4.z02
+  software.exe.zip
+  software.exe.z01
+```
+
+**After Sort Files:**
+```
+downloads/
+  movie.mp4/
+    movie.mp4.zip
+    movie.mp4.z01
+    movie.mp4.z02
+  software.exe/
+    software.exe.zip
+    software.exe.z01
+```
+
+The workflow matches files by stripping the `.zip`, `.z01`–`.z99`, `.deb`, and `.part` extensions to derive the base name, then moves all matching files into a subfolder with that name.
+
+To run it, go to **Actions → 2-Sort files → Run workflow**. No inputs are required. See [Sort Files](/workflows/sort-files) for the full reference.
+
+## Clean up the downloads folder
+
+Once you have saved files to your local machine, there is no reason to keep them in the repository. The Clean Downloads workflow (`3-Clean downloads folder`) deletes everything inside `downloads/` and commits an empty folder in its place, freeing up the storage those files occupied.
+
+To run it, go to **Actions → 3-Clean downloads folder → Run workflow**.
+
+<Warning>
+  This operation is irreversible. The workflow runs `rm -rf downloads` and pushes the empty folder. Files that have been deleted cannot be recovered through the GitHub UI. Make sure you have downloaded everything you need before running this workflow.
+</Warning>
+
+See [Clean Downloads](/workflows/clean-downloads) for the full reference.
+
+## Best practices
+
+<AccordionGroup>
+  <Accordion title="Should I keep files in the repo after downloading?">
+    No. Once you have the files on your local machine, they serve no purpose in the repository and only consume your storage quota. Run the Clean Downloads workflow after each batch of downloads to keep your repository small and your quota available.
+  </Accordion>
+  <Accordion title="How do I download large files in parts?">
+    The downloader splits files automatically when they exceed `split_threshold_mb`. The default value is 90 MB. You can change it in the **Run workflow** dialog when triggering `1-Download from url`. Keep the value at or below 90 MB to avoid GitHub's 100 MB per-file limit.
+  </Accordion>
+  <Accordion title="Can I download files to a specific subfolder?">
+    No. All downloaded files are placed directly in `downloads/`. After the download completes, run the Sort Files workflow to automatically group split parts into named subfolders within `downloads/`.
+  </Accordion>
+  <Accordion title="What happens if a download fails mid-way?">
+    If aria2 fails partway through a download, the partial file may still be committed to the repository (depending on where in the workflow the failure occurred). The partial file cannot be extracted successfully. Run the Clean Downloads workflow to reset the `downloads/` folder, then retry the download.
+  </Accordion>
+</AccordionGroup>
